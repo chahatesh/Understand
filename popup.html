@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<style>
+  html,body{margin:0;background:#15181a;color:#eef1ee;font-family:-apple-system,'Segoe UI',Arial,sans-serif;overflow:hidden;border-radius:10px;}
+  #wrap{padding:14px 16px;-webkit-app-region:drag;}
+  #head{display:flex;align-items:center;justify-content:space-between;-webkit-app-region:no-drag;}
+  #title{font-family:'JetBrains Mono',Consolas,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#12b8a6;font-weight:800;}
+  #close{background:none;border:none;color:#8d9694;cursor:pointer;font-size:14px;}
+  #close:hover{color:#eef1ee;}
+  #text{margin-top:8px;font-size:13px;line-height:1.55;max-height:130px;overflow-y:auto;-webkit-app-region:no-drag;}
+</style>
+</head>
+<body>
+  <div id="wrap">
+    <div id="head"><span id="title">Understand — screen checked</span><button id="close">✕</button></div>
+    <div id="text">Waiting…</div>
+  </div>
+<script>
+  window.electronAPI.onPopupText((text) => { document.getElementById('text').textContent = text; });
+  document.getElementById('close').onclick = () => window.electronAPI.closePopup();
+  let hideTimer = setTimeout(() => window.electronAPI.closePopup(), 12000);
+  window.addEventListener('mousemove', () => { clearTimeout(hideTimer); hideTimer = setTimeout(() => window.electronAPI.closePopup(), 12000); });
+</script>
+</body>
+</html>

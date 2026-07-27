@@ -1,106 +1,33 @@
-# Understand
+# Understand (Electron)
 
-Understand is an AI-powered project assistant designed to help you **debug, document, and provide context for your work**.
-
-The biggest problem with using AI tools is that they often don't know what you are working on. You have to constantly explain your project, your progress, and your problems over and over again.
-
-Understand fixes that.
-
-##  Features
-
-###  AI Context Builder
-
-Understand lets you record your work sessions and automatically creates useful context about your projects.
-
-Instead of starting every AI conversation from zero, you can give your AI:
-
-- What you are building
-- What you worked on
-- Problems you encountered
-- Important project details
-- Previous progress
-
-This allows your AI tools to understand your workflow and provide much better answers.
-
----
-
-### 🖥️ AI Screen Debugging
-
-One of Understand's most powerful features is AI screen sharing.
-
-With a simple shortcut, Understand can analyze your screen and help you debug problems.
-
-The AI can:
-
-- Look at your current work
-- Understand what is happening
-- Identify possible issues
-- Explain what is wrong
-- Suggest solutions
-
-Whether you are coding, designing, or working on a project, Understand acts like an AI teammate looking over your shoulder.
-
----
-
-###  Project Journaling
-
-Keep track of your progress with project sessions.
-
-Document:
-
-- Ideas
-- Updates
-- Bugs
-- Solutions
-- Future plans
-
-Your project history becomes useful context instead of forgotten notes.
-
----
-
-##  Installation
-
-### Windows App
-
-Download the latest installer:
-
+## Setup
 ```
-Understand Setup.exe
+npm install
+npm start
 ```
 
-Run the installer and open Understand like any normal Windows application.
+## What changed from the web version
+- **Screen capture** now uses Electron's native `desktopCapturer` (via a picker dialog if you have multiple screens/windows) instead of the browser's `getDisplayMedia` prompt.
+- **Shift+Enter** and **Ctrl/Cmd+Shift+Enter** are registered as **global OS-level shortcuts** in `main.js` (`globalShortcut`), so they fire from any application, not just when Understand is focused.
+  - `Shift+Enter` — checks the screen immediately.
+  - `Ctrl/Cmd+Shift+Enter` — opens a small "what happened?" prompt first, then checks the screen with that in mind.
+- Every trigger fires a **native OS notification** immediately ("Checking your screen…") so you know it registered.
+- When the check finishes, a small **always-on-top popup window** appears in the corner of your screen with the answer, and your default browser opens a search for the fix.
+- The app **stays running in the background** (tray icon) when you close the window, so the shortcuts keep working. Quit fully from the tray menu ("Quit Understand") or Cmd/Ctrl+Q.
+- Voice input, chat, context, sessions, and links all work the same as before, backed by the same Groq API.
 
----
+## Packaging a real installer
+```
+npm run dist
+```
+Uses `electron-builder` (already in devDependencies) to produce a `.dmg`/`.exe`/`.AppImage` in `dist/`.
 
-##  Website Version
+## Permissions
+- **macOS**: On first screen share, macOS will prompt for Screen Recording permission — grant it to "Understand" (or "Electron" while running unpackaged) in System Settings → Privacy & Security → Screen Recording, then relaunch the app. Microphone permission is prompted similarly for voice input.
+- **Windows/Linux**: no extra permission step; the picker dialog just lets you choose a screen or window.
 
-If the installer does not work on your computer, you can use the web version instead.
+## About the global shortcuts
+`Shift+Enter` is a common "insert newline" shortcut inside other apps (chat clients, editors, etc.) — registering it globally means Understand intercepts it everywhere, which can surprise you elsewhere. If that's a problem, change the accelerator strings in `main.js` (`registerShortcuts()`) to something less common, e.g. `Alt+Shift+Enter`.
 
-Note:
-The website version may not have all desktop features available. Some features, especially visual features like screen sharing and images, may not work correctly in the browser version.
-
-The desktop app is recommended for the full experience.
-
----
-
-##  Built With
-
-- Electron
-- JavaScript
-- HTML/CSS
-- AI APIs
-- Desktop screen capture technology
-
----
-
-##  Why Understand?
-
-AI is becoming a major part of development and creativity, but AI is only as good as the context it receives.
-
-Understand helps bridge that gap by giving your AI the information it needs to actually understand your work.
-
----
-
-##  License
-
-Copyright © 2026 Chahatesh
+## Security note
+This file ships with a Groq API key hardcoded in `renderer/index.html` (carried over from the original app). That's fine for local personal use, but **don't distribute a built app with your real key inside it** — anyone with the binary can extract it. For distribution, move the key to a settings field stored outside the bundle (e.g. `electron-store`) instead.

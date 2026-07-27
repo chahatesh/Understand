@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<style>
+  html,body{margin:0;background:#15181a;color:#eef1ee;font-family:-apple-system,'Segoe UI',Arial,sans-serif;overflow:hidden;border-radius:10px;}
+  #wrap{padding:14px 16px;-webkit-app-region:drag;}
+  #title{font-family:'JetBrains Mono',Consolas,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#12b8a6;font-weight:800;}
+  #q{font-size:12px;color:#8d9694;margin-top:4px;}
+  #row{display:flex;gap:6px;margin-top:10px;-webkit-app-region:no-drag;}
+  #answer{flex:1;border:none;border-radius:7px;padding:9px 10px;font-size:13px;background:#1d2123;color:#eef1ee;font-family:inherit;}
+  #answer:focus{outline:2px solid #12b8a6;}
+  #send{border:none;background:#12b8a6;color:#0b1512;padding:0 14px;border-radius:7px;cursor:pointer;font-weight:800;font-size:12px;}
+  #hint{font-size:10.5px;color:#5d6462;margin-top:8px;}
+</style>
+</head>
+<body>
+  <div id="wrap">
+    <div id="title">Understand — what happened?</div>
+    <div id="q">Describe the problem, then press Enter. It'll check your screen for it.</div>
+    <div id="row">
+      <input id="answer" placeholder="Type here…" autocomplete="off" />
+      <button id="send">Check</button>
+    </div>
+    <div id="hint">Enter to check · Esc to cancel</div>
+  </div>
+<script>
+  const input = document.getElementById('answer');
+  input.focus();
+  window.electronAPI.onResetInstruction(()=>{ input.value=''; input.focus(); });
+  function submit(){
+    const text = input.value.trim();
+    if(text) window.electronAPI.submitInstruction(text);
+    else window.electronAPI.cancelInstruction();
+  }
+  document.getElementById('send').onclick = submit;
+  input.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter'){ e.preventDefault(); submit(); }
+    if(e.key === 'Escape'){ e.preventDefault(); window.electronAPI.cancelInstruction(); }
+  });
+  window.addEventListener('blur', ()=>{ /* keep open on blur — user may be glancing at the app they're describing */ });
+</script>
+</body>
+</html>

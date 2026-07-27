@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Understand</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Inter:wght@400;500;600&display=swap');
+  :root{
+    --frame:#15181a; --frame-1:#1d2123; --frame-line:#2a2f31;
+    --frame-text-0:#eef1ee; --frame-text-1:#8d9694; --frame-text-2:#5d6462;
+    --bg:#efe9dc; --panel:#fbf8f1; --border:#dcd3bd;
+    --text-0:#211d17; --text-1:#6b6354; --text-2:#a49b84; --well:#f1ead9;
+    --accent:#12b8a6; --accent-dark:#0d8f81; --accent-glow:rgba(18,184,166,0.45); --accent-light:#d9f2ee;
+    --danger-bg:#fbe9e6; --danger-text:#a4432f; --danger-border:#edc4bb;
+    --font-display:'JetBrains Mono',Consolas,monospace; --font-body:'Inter',-apple-system,'Segoe UI',Arial,sans-serif;
+    --hard-shadow:4px 4px 0px #17140f; --hard-shadow-sm:3px 3px 0px #17140f;
+    --sidebar-w:235px; --header-h:54px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{background:var(--bg);color:var(--text-0);font-family:var(--font-body);font-size:14px;margin:0;position:relative;}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:0.05;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");}
+  h1,h2,h3,.title,.tab,.pname,.timer-btn,.ghost-btn,#new-project button,#link-form button,#chat-form button[type=submit],.llabel,.set-title{font-family:var(--font-display);text-transform:uppercase;letter-spacing:0.03em;}
+  #topbar{background:var(--frame);border-bottom:1px solid var(--frame-line);height:var(--header-h);padding:0 20px;display:flex;align-items:center;gap:9px;position:fixed;top:0;left:0;right:0;z-index:30;-webkit-app-region:drag;}
+  #topbar img.logo{height:24px;width:24px;object-fit:contain;}
+  #logo-fb{height:20px;width:21px;background:var(--accent);border-radius:5px;display:none;}
+  #topbar .title{font-weight:800;font-size:15px;color:var(--frame-text-0);letter-spacing:0.09em;}
+  #topbar .spacer{flex:1;}
+  #settings-btn{background:none;border:1px solid var(--frame-line);color:var(--frame-text-1);height:32px;padding:0 14px;border-radius:7px;cursor:pointer;font-size:11px;font-family:var(--font-display);text-transform:uppercase;letter-spacing:0.06em;font-weight:700;display:flex;align-items:center;justify-content:center;transition:transform .12s,color .12s,border-color .12s;-webkit-app-region:no-drag;}
+  #settings-btn:hover{color:var(--accent);border-color:var(--accent);transform:translateY(-1px);}
+  #app{display:flex;padding-top:var(--header-h);min-height:100vh;}
+  #sidebar{width:var(--sidebar-w);flex:0 0 var(--sidebar-w);background:var(--frame);border-right:1px solid var(--frame-line);padding:18px 14px 16px;position:sticky;top:var(--header-h);height:calc(100vh - var(--header-h));overflow-y:auto;}
+  #sidebar .sidebar-title{font-size:11px;font-weight:800;color:var(--frame-text-1);margin:0 0 12px 2px;font-family:var(--font-display);text-transform:uppercase;letter-spacing:0.1em;}
+  #new-project{display:flex;gap:5px;margin-bottom:12px;}
+  #new-project input{flex:1;border:none;border-radius:6px;padding:8px 9px;font-size:13px;text-transform:none;background:var(--frame-1);color:var(--frame-text-0);font-family:var(--font-body);}
+  #new-project input::placeholder{color:var(--frame-text-2);}
+  #new-project input:focus{outline:2px solid var(--accent);outline-offset:0;}
+  #new-project button{border:none;background:var(--accent);color:#0b1512;width:30px;border-radius:6px;cursor:pointer;font-weight:800;transition:transform .1s;}
+  #new-project button:hover{background:#1fd0bc;transform:translateY(-1px);}
+  #new-project button:active{transform:translateY(1px);}
+  .proj-item{display:flex;align-items:center;gap:4px;padding:8px 6px 8px 10px;cursor:pointer;border:1px solid transparent;border-radius:7px;margin-bottom:3px;}
+  .proj-item:hover{background:var(--frame-1);}
+  .proj-item.active{background:var(--frame-1);border-color:var(--accent);}
+  .proj-item .pmain{flex:1;min-width:0;}
+  .proj-item .pname{font-weight:600;font-size:12.5px;color:var(--frame-text-0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0.01em;}
+  .proj-item .pmeta{font-size:10px;color:var(--frame-text-2);text-transform:none;font-family:var(--font-body);margin-top:2px;}
+  .proj-item.active .pname{color:var(--accent);}
+  #main{flex:1;min-width:0;padding:34px 36px 60px;background-image:linear-gradient(rgba(33,29,23,0.025) 1px, transparent 1px),linear-gradient(90deg, rgba(33,29,23,0.025) 1px, transparent 1px);background-size:28px 28px;}
+  .content-col{max-width:880px;margin:0 auto;}
+  .empty-state{padding:40px 8px;}
+  .empty-state h1{font-size:17px;margin:0 0 6px;color:var(--text-0);font-family:var(--font-display);}
+  .empty-state p{color:var(--text-1);font-size:13px;max-width:320px;text-transform:none;line-height:1.6;}
+  .workspace{background:var(--panel);border:1px solid var(--text-0);border-radius:12px;box-shadow:var(--hard-shadow);overflow:hidden;}
+  .proj-header{padding:24px 28px;border-bottom:1px solid var(--border);}
+  .proj-title-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+  .proj-title-row h1{font-size:19px;margin:0;color:var(--text-0);font-family:var(--font-display);letter-spacing:0.01em;}
+  .proj-title-row h1[contenteditable]:focus{outline:1px dashed var(--accent);border-radius:3px;}
+  .timer-block{display:flex;align-items:center;gap:10px;}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--text-2);}
+  .status-dot.live{background:var(--accent);box-shadow:0 0 0 0 var(--accent-glow);animation:dotpulse 1.4s infinite;}
+  @keyframes dotpulse{0%{box-shadow:0 0 0 0 var(--accent-glow);}70%{box-shadow:0 0 0 7px rgba(18,184,166,0);}100%{box-shadow:0 0 0 0 rgba(18,184,166,0);}}
+  .status-text{font-family:var(--font-display);font-size:10.5px;color:var(--text-1);letter-spacing:0.08em;}
+  .status-text.live{color:var(--accent-dark);font-weight:700;}
+  .timer-display{font-family:var(--font-display);font-size:18px;min-width:85px;text-transform:none;font-weight:700;}
+  .timer-btn{border:1px solid var(--text-0);border-radius:6px;padding:8px 14px;font-weight:800;font-size:12px;cursor:pointer;box-shadow:var(--hard-shadow-sm);transition:transform .14s ease,box-shadow .14s ease;background:var(--panel);}
+  .timer-btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 #17140f;}
+  .timer-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #17140f;transition:transform .06s ease,box-shadow .06s ease;}
+  .timer-btn.start{background:var(--accent);color:#0b1512;border-color:var(--accent-dark);}
+  .timer-btn.stop{background:var(--danger-bg);color:var(--danger-text);border-color:var(--danger-border);}
+  .tabs{display:flex;gap:2px;margin:0;padding:0 22px;background:var(--well);border-bottom:1px solid var(--border);}
+  .tab{padding:12px 15px;font-size:11.5px;color:var(--text-1);cursor:pointer;border:none;background:none;position:relative;font-weight:700;opacity:0.5;transition:opacity .15s ease,color .15s ease;}
+  .tab:hover{opacity:0.8;color:var(--text-0);}
+  .tab.active{color:var(--text-0);opacity:1;font-weight:800;}
+  .tab.active::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;background:var(--accent);border-radius:2px 2px 0 0;}
+  .panel{background:transparent;padding:26px 28px 30px;min-height:250px;}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;}
+  .panel-head-actions{display:flex;align-items:center;gap:8px;}
+  .panel h3{margin:0;font-size:19px;font-weight:800;color:var(--text-0);font-family:var(--font-display);letter-spacing:0.01em;text-transform:uppercase;}
+  .panel .subtext{color:var(--text-1);font-size:12.5px;margin:4px 0 16px;text-transform:none;line-height:1.6;}
+  .field-wrap{position:relative;}
+  #context-text{width:100%;min-height:220px;border:none;border-radius:8px;font-size:13.5px;line-height:1.85;padding:16px 42px 16px 16px;resize:vertical;font-family:var(--font-body);text-transform:none;background:var(--well);}
+  #context-text:focus{outline:2px solid var(--accent);outline-offset:1px;}
+  #context-text::placeholder{color:var(--text-2);}
+  .micro-copy{font-size:11px;color:var(--text-2);margin-top:7px;text-transform:none;font-family:var(--font-body);}
+  .micro-copy kbd{font-family:var(--font-display);background:var(--well);border-radius:3px;padding:1px 5px;font-size:10px;}
+  .mic-btn{position:absolute;top:8px;right:8px;height:27px;padding:0 12px;border-radius:14px;border:1.5px solid var(--accent-dark);background:var(--accent-light);color:var(--accent-dark);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-family:var(--font-display);font-weight:800;text-transform:uppercase;letter-spacing:0.06em;transition:transform .16s cubic-bezier(.2,.8,.3,1),background .16s ease;}
+  .mic-btn:hover{background:#c3ece5;transform:translateY(-1px);}
+  .mic-btn:active{transform:translateY(1px);}
+  .mic-btn.listening{background:var(--accent);color:#0b1512;border-color:#0b1512;animation:pulse 1.1s infinite;}
+  .mic-btn.transcribing{background:#f4d35e;color:#5c4a00;border-color:#5c4a00;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 var(--accent-glow);}70%{box-shadow:0 0 0 8px rgba(18,184,166,0);}100%{box-shadow:0 0 0 0 rgba(18,184,166,0);}}
+  .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:-38px;position:relative;z-index:2;padding-right:10px;}
+  .ghost-btn{border:1px solid var(--text-0);background:var(--panel);color:var(--text-1);padding:8px 13px;border-radius:6px;font-size:11.5px;cursor:pointer;box-shadow:var(--hard-shadow-sm);font-family:var(--font-display);font-weight:700;letter-spacing:0.03em;transition:transform .16s cubic-bezier(.2,.8,.3,1),box-shadow .16s cubic-bezier(.2,.8,.3,1);}
+  .ghost-btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 #17140f;}
+  .ghost-btn:active{transform:translate(3px,3px);box-shadow:0px 0px 0 #17140f;transition:transform .06s ease,box-shadow .06s ease;}
+  .ghost-btn.primary{background:var(--accent);color:#0b1512;border-color:var(--accent-dark);}
+  .ghost-btn.danger{background:var(--danger-bg);color:var(--danger-text);border-color:var(--danger-border);}
+  .ghost-btn:disabled{opacity:0.45;cursor:not-allowed;transform:none;box-shadow:var(--hard-shadow-sm);}
+  #chat-log{max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:14px;padding-right:2px;}
+  .msg-row{display:flex;align-items:flex-start;gap:6px;}
+  .msg-row.user{flex-direction:row-reverse;}
+  .msg{max-width:78%;font-size:13px;text-transform:none;font-family:var(--font-body);line-height:1.55;}
+  .msg.user{background:var(--accent);color:#0b1512;padding:9px 12px;border-radius:10px 10px 2px 10px;font-weight:500;}
+  .msg.ai{background:var(--well);padding:9px 12px;border-radius:10px 10px 10px 2px;}
+  .msg.ai.thinking{color:var(--text-2);font-style:italic;}
+  .msg .bullet-ico{color:var(--accent-dark);margin-right:5px;}
+  #chat-form{display:flex;gap:7px;position:relative;}
+  #chat-form input{flex:1;border:none;border-radius:7px;padding:9px 40px 9px 12px;font-size:13px;text-transform:none;background:var(--well);font-family:var(--font-body);}
+  #chat-form input::placeholder{color:var(--text-2);}
+  #chat-form input:focus{outline:2px solid var(--accent);}
+  #chat-form .mic-btn{position:absolute;right:80px;top:6px;}
+  #chat-form button[type=submit]{border:none;background:var(--accent);color:#0b1512;padding:0 15px;border-radius:7px;cursor:pointer;font-weight:800;}
+  #chat-form button[type=submit]:hover{background:#1fd0bc;}
+  .link-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:7px;margin-bottom:7px;background:var(--well);}
+  .link-row .grow{min-width:0;flex:1;}
+  .link-row .llabel{font-weight:700;font-size:12.5px;}
+  .link-row .lurl{font-size:11px;color:var(--text-2);font-family:var(--font-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:none;}
+  .link-row a{color:var(--accent-dark);font-size:11.5px;text-decoration:none;font-weight:700;font-family:var(--font-display);}
+  #link-form{display:flex;gap:7px;margin-bottom:14px;}
+  #link-form input{border:none;border-radius:7px;padding:8px 10px;font-size:13px;text-transform:none;background:var(--well);}
+  #link-form input::placeholder{color:var(--text-2);}
+  #link-form input:focus{outline:2px solid var(--accent);}
+  #link-form input.url{flex:1.4;} #link-form input.label{flex:1;}
+  #link-form button{border:none;background:var(--accent);color:#0b1512;padding:0 14px;border-radius:7px;cursor:pointer;font-weight:800;}
+  #link-form button:hover{background:#1fd0bc;}
+  .sess-row{display:flex;align-items:flex-start;gap:8px;padding:10px 0;border-top:1px dashed var(--border);}
+  .sess-row:first-child{border-top:none;}
+  .sess-row .sess-body{flex:1;min-width:0;}
+  .sess-row .sess-top{display:flex;justify-content:space-between;font-size:12px;font-family:var(--font-display);text-transform:none;color:var(--text-1);}
+  .sess-row .sess-note{font-size:12.5px;color:var(--text-1);margin-top:5px;text-transform:none;line-height:1.6;background:var(--well);border-radius:7px;padding:8px 10px;}
+  .empty{color:var(--text-2);font-size:12.5px;padding:10px 0;text-transform:none;}
+  .screen-preview-canvas{display:none;width:100%;max-height:260px;background:#0d0f10;border-radius:8px;object-fit:contain;}
+  .last-response{background:var(--well);border-radius:8px;padding:12px 14px;margin-top:16px;}
+  .last-response-label{font-size:10px;color:var(--text-2);font-family:var(--font-display);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:5px;}
+  .last-response-text{font-size:13px;color:var(--text-0);line-height:1.6;text-transform:none;}
+  .last-response-time{font-size:10.5px;color:var(--text-2);margin-top:6px;font-family:var(--font-display);text-transform:none;}
+  #screen-ask-form{display:flex;gap:7px;position:relative;margin-top:12px;}
+  #screen-ask-form input{flex:1;border:none;border-radius:7px;padding:9px 92px 9px 12px;font-size:13px;text-transform:none;background:var(--well);font-family:var(--font-body);}
+  #screen-ask-form input::placeholder{color:var(--text-2);}
+  #screen-ask-form input:focus{outline:2px solid var(--accent);}
+  #screen-ask-form .mic-btn{position:absolute;right:60px;top:6px;}
+  #screen-ask-form button[type=submit]{border:none;background:var(--accent);color:#0b1512;padding:0 15px;border-radius:7px;cursor:pointer;font-weight:800;font-family:var(--font-display);text-transform:uppercase;font-size:11.5px;letter-spacing:0.03em;}
+  #screen-ask-form button[type=submit]:hover{background:#1fd0bc;}
+  .dot-menu{position:relative;flex:0 0 auto;}
+  .dot-btn{background:none;border:none;cursor:pointer;color:var(--text-2);font-size:15px;line-height:1;padding:3px 5px;border-radius:5px;font-family:var(--font-body);}
+  .dot-btn:hover{color:var(--text-0);background:var(--border);}
+  #sidebar .dot-btn{color:var(--frame-text-2);}
+  #sidebar .dot-btn:hover{color:var(--frame-text-0);background:var(--frame-line);}
+  .dot-dropdown{display:none;position:absolute;right:0;top:100%;margin-top:3px;background:var(--panel);border:1px solid var(--text-0);border-radius:7px;box-shadow:var(--hard-shadow-sm);z-index:15;min-width:140px;overflow:hidden;}
+  .dot-dropdown.open{display:block;}
+  .dot-item{padding:9px 12px;font-size:12px;cursor:pointer;color:var(--text-0);text-transform:none;font-family:var(--font-body);white-space:nowrap;}
+  .dot-item:hover{background:var(--accent-light);}
+  .dot-item.danger{color:var(--danger-text);}
+  .dot-item.danger:hover{background:var(--danger-bg);}
+  .modal-backdrop{position:fixed;inset:0;background:rgba(21,24,26,0.55);display:flex;align-items:center;justify-content:center;z-index:40;}
+  .modal-box{background:var(--panel);border-radius:10px;border:1px solid var(--text-0);width:420px;max-width:92vw;padding:20px 20px 18px;box-shadow:6px 6px 0 #17140f;}
+  .modal-box h3{margin:0 0 4px;color:var(--text-0);font-size:14px;font-family:var(--font-display);letter-spacing:0.03em;}
+  .modal-box .q{font-size:13px;color:var(--text-0);background:var(--well);border-radius:7px;padding:10px 11px;margin:9px 0 11px;text-transform:none;}
+  .modal-box textarea{width:100%;min-height:80px;border:none;border-radius:7px;padding:9px 40px 9px 9px;font-size:13px;font-family:var(--font-body);resize:vertical;text-transform:none;background:var(--well);}
+  .modal-box textarea:focus{outline:2px solid var(--accent);}
+  .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:11px;}
+  .set-title{font-size:10.5px;color:var(--text-2);letter-spacing:0.08em;margin:14px 0 6px;}
+  .set-title:first-of-type{margin-top:2px;}
+  #settings-modal .set-hint{font-size:11px;color:var(--text-2);margin-top:6px;line-height:1.5;text-transform:none;font-family:var(--font-body);}
+  .danger-zone{margin-top:16px;padding-top:14px;border-top:1px dashed var(--danger-border);}
+  .source-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:320px;overflow-y:auto;margin:10px 0;}
+  .source-card{border:1px solid var(--border);border-radius:8px;padding:6px;cursor:pointer;background:var(--well);}
+  .source-card:hover{border-color:var(--accent);}
+  .source-card img{width:100%;height:80px;object-fit:cover;border-radius:5px;background:#0d0f10;}
+  .source-card .sname{font-size:11px;margin-top:5px;text-transform:none;color:var(--text-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #sidebar::-webkit-scrollbar,#context-text::-webkit-scrollbar,#chat-log::-webkit-scrollbar{width:8px;}
+  #sidebar::-webkit-scrollbar-track{background:var(--frame);}
+  #sidebar::-webkit-scrollbar-thumb{background:var(--frame-line);border-radius:4px;}
+  #sidebar::-webkit-scrollbar-thumb:hover{background:var(--accent);}
+  #context-text::-webkit-scrollbar-track,#chat-log::-webkit-scrollbar-track{background:var(--well);border-radius:4px;}
+  #context-text::-webkit-scrollbar-thumb,#chat-log::-webkit-scrollbar-thumb{background:var(--accent);border-radius:4px;}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <img class="logo" src="logo.png" alt="" onerror="this.style.display='none';document.getElementById('logo-fb').style.display='block';" />
+  <div id="logo-fb"></div>
+  <div class="title">Understand - By Chahatesh Killada</div>
+  <div class="spacer"></div>
+  <button id="settings-btn" title="Settings" type="button">Settings</button>
+</div>
+<div id="app">
+  <nav id="sidebar">
+    <div class="sidebar-title">Projects</div>
+    <div id="new-project"><input id="new-project-input" placeholder="project name" /><button id="new-project-btn">+</button></div>
+    <div id="project-list"></div>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<script>
+const GROQ_KEY = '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';
+const GROQ_MODEL = 'openai/gpt-oss-120b';
+const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const WHISPER_URL = 'https://api.groq.com/openai/v1/audio/transcriptions';
+const WHISPER_MODEL = 'whisper-large-v3-turbo';
+const VISION_MODEL = 'qwen/qwen3.6-27b';
+
+function storageSet(n,v){ try{ localStorage.setItem(n, JSON.stringify(v)); return true; }catch(e){ console.warn('storage save failed', e); return false; } }
+function storageGet(n,fb){ try{ const raw = localStorage.getItem(n); if(raw===null) return fb; return JSON.parse(raw); }catch(e){ return fb; } }
+function getApiKey(){ return (GROQ_KEY && GROQ_KEY !== 'PASTE_YOUR_GROQ_API_KEY_HERE') ? GROQ_KEY.trim() : ''; }
+
+let projects = storageGet('dt_projects', []);
+let activeId = storageGet('dt_active', null);
+let activeTab = 'context';
+
+function persist(){ persistProjects(); }
+function persistProjects(){ storageSet('dt_projects', projects); }
+function active(){ return projects.find(p=>p.id===activeId)||null; }
+
+function newProject(name){
+  const p={id:'p_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:name.trim(),context:'',chat:[],links:[],sessions:[],runningSince:null};
+  projects.unshift(p); activeId=p.id; storageSet('dt_active',activeId); persist(); renderAll();
+}
+function deleteProject(p){
+  const idx = projects.indexOf(p);
+  if(idx<0) return;
+  projects.splice(idx,1);
+  if(activeId===p.id){ activeId = projects.length ? projects[0].id : null; storageSet('dt_active', activeId); }
+  persist(); renderAll();
+}
+function totalMs(p){ let ms=p.sessions.reduce((s,x)=>s+x.ms,0); if(p.runningSince) ms+=(Date.now()-p.runningSince); return ms; }
+function fmt(ms){ const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60; return [h,m,sec].map((v,i)=>i===0&&v===0?null:String(v).padStart(2,'0')).filter(Boolean).join(':')||'00:00'; }
+function fmtShort(ms){ const mins=Math.round(ms/60000); return mins<60?mins+'m':Math.floor(mins/60)+'h '+(mins%60)+'m'; }
+
+function closeAllMenus(){ document.querySelectorAll('.dot-dropdown.open').forEach(d=>d.classList.remove('open')); }
+document.addEventListener('click', closeAllMenus);
+function makeDotMenu(actions){
+  const wrap = elem(`<div class="dot-menu"><button type="button" class="dot-btn" title="options">⋮</button><div class="dot-dropdown"></div></div>`);
+  const dd = wrap.querySelector('.dot-dropdown');
+  actions.forEach(a=>{
+    const item = elem(`<div class="dot-item ${a.danger?'danger':''}">${esc(a.label)}</div>`);
+    item.onclick=(e)=>{ e.stopPropagation(); closeAllMenus(); a.onClick(); };
+    dd.appendChild(item);
+  });
+  wrap.querySelector('.dot-btn').onclick=(e)=>{
+    e.stopPropagation();
+    const wasOpen = dd.classList.contains('open');
+    closeAllMenus();
+    if(!wasOpen) dd.classList.add('open');
+  };
+  return wrap;
+}
+
+function attachVoiceButton(btn, target, opts){
+  opts = opts || {};
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
+    btn.disabled = true; btn.title = 'voice input not supported'; btn.style.opacity = 0.4; return;
+  }
+  let recording = false, mediaRecorder = null, chunks = [], stream = null;
+  btn.title = 'click to speak';
+  btn.textContent = 'Voice';
+  btn.onclick = async (e)=>{
+    e.preventDefault();
+    if(recording){ mediaRecorder.stop(); return; }
+    try{ stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
+    catch(err){ alert('Microphone access was blocked or is unavailable. On macOS, grant Microphone permission to Understand in System Settings → Privacy & Security.'); return; }
+    chunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = ev=>{ if(ev.data.size>0) chunks.push(ev.data); };
+    mediaRecorder.onstart = ()=>{ recording = true; btn.classList.add('listening'); btn.textContent = 'Stop'; };
+    mediaRecorder.onstop = async ()=>{
+      recording = false;
+      btn.classList.remove('listening'); btn.classList.add('transcribing'); btn.textContent = 'Working';
+      stream.getTracks().forEach(t=>t.stop());
+      const blob = new Blob(chunks, {type:'audio/webm'});
+      try{
+        const text = await transcribeWithWhisper(blob);
+        if(text){
+          if(opts.append){ const sep = target.value && !/\s$/.test(target.value) ? ' ' : ''; target.value = target.value + sep + text; }
+          else { target.value = (target.value ? target.value + ' ' : '') + text; }
+          target.dispatchEvent(new Event('input'));
+          if(opts.onResult) opts.onResult(text);
+        }
+      }catch(err){ alert('Transcription failed. Add a Groq API key in Settings, then try again.'); }
+      finally{ btn.classList.remove('transcribing'); btn.textContent = 'Voice'; }
+    };
+    mediaRecorder.start();
+  };
+}
+
+async function transcribeWithWhisper(blob){
+  const key = getApiKey();
+  if(!key) throw new Error('no api key set');
+  const form = new FormData();
+  form.append('file', blob, 'audio.webm');
+  form.append('model', WHISPER_MODEL);
+  const res = await fetch(WHISPER_URL, { method:'POST', headers:{ 'Authorization':'Bearer '+key }, body: form });
+  if(!res.ok) throw new Error('whisper request failed: '+res.status);
+  const data = await res.json();
+  return (data.text||'').trim();
+}
+
+function renderSidebar(){
+  const list=document.getElementById('project-list'); list.innerHTML='';
+  if(!projects.length){ list.appendChild(elem(`<div class="empty">nothing here yet</div>`)); return; }
+  projects.forEach(p=>{
+    const item=elem(`<div class="proj-item ${p.id===activeId?'active':''}">
+      <div class="pmain"><div class="pname">${esc(p.name)}</div><div class="pmeta">${fmtShort(totalMs(p))} ${p.runningSince?'· running':''}</div></div>
+    </div>`);
+    item.onclick=()=>{ activeId=p.id; activeTab='context'; storageSet('dt_active',activeId); renderAll(); };
+    const menu = makeDotMenu([{ label:'Delete project', danger:true, onClick:()=>{ if(confirm(`Delete project "${p.name}"? This removes all its context, chat, links and sessions.`)) deleteProject(p); } }]);
+    item.appendChild(menu);
+    list.appendChild(item);
+  });
+}
+
+function renderMain(){
+  const main=document.getElementById('main'); main.innerHTML='';
+  const p=active();
+  if(!p){ main.appendChild(elem(`<div class="content-col empty-state"><h1>No project yet</h1><p>Add one on the left, then talk to it in the AI Chat tab.</p></div>`)); return; }
+  const col = elem(`<div class="content-col"></div>`);
+  const workspace = elem(`<div class="workspace"></div>`);
+  const header=elem(`<div class="proj-header">
+    <div class="proj-title-row">
+      <h1 id="proj-title" contenteditable="true" spellcheck="false">${esc(p.name)}</h1>
+      <div class="timer-block">
+        <span class="status-dot ${p.runningSince?'live':''}"></span>
+        <span class="status-text ${p.runningSince?'live':''}">${p.runningSince?'● RUNNING':'IDLE'}</span>
+        <div class="timer-display" id="timer-display">${fmt(totalMs(p))}</div>
+        <button class="timer-btn ${p.runningSince?'stop':'start'}" id="timer-btn">${p.runningSince?'stop':'start'}</button>
+      </div>
+    </div></div>`);
+  header.querySelector('#proj-title').addEventListener('blur',e=>{ const v=e.target.textContent.trim(); if(v) p.name=v; else e.target.textContent=p.name; persist(); renderSidebar(); });
+  header.querySelector('#timer-btn').onclick=()=>{
+    if(p.runningSince){
+      const session={start:p.runningSince,end:Date.now(),ms:Date.now()-p.runningSince,note:''};
+      p.sessions.push(session); p.runningSince=null;
+      persist(); renderMain(); renderSidebar();
+      openSessionModal(p, session);
+    } else { p.runningSince=Date.now(); persist(); renderMain(); renderSidebar(); }
+  };
+  workspace.appendChild(header);
+  const tabs=elem(`<div class="tabs"><div class="tab" data-t="context">Context</div><div class="tab" data-t="chat">AI Chat</div><div class="tab" data-t="screen">Screen</div><div class="tab" data-t="links">Links</div><div class="tab" data-t="sessions">Sessions</div></div>`);
+  tabs.querySelectorAll('.tab').forEach(t=>{ if(t.dataset.t===activeTab) t.classList.add('active'); t.onclick=()=>{ activeTab=t.dataset.t; renderMain(); }; });
+  workspace.appendChild(tabs);
+  if(activeTab==='context') workspace.appendChild(panelContext(p));
+  else if(activeTab==='chat') workspace.appendChild(panelChat(p));
+  else if(activeTab==='screen') workspace.appendChild(panelScreen(p));
+  else if(activeTab==='links') workspace.appendChild(panelLinks(p));
+  else workspace.appendChild(panelSessions(p));
+  col.appendChild(workspace);
+  main.appendChild(col);
+  if(p.runningSince) startTicker(p); else stopTicker();
+}
+
+let tick=null;
+function startTicker(p){ stopTicker(); tick=setInterval(()=>{ const d=document.getElementById('timer-display'); if(d) d.textContent=fmt(totalMs(p)); },1000); }
+function stopTicker(){ if(tick){ clearInterval(tick); tick=null; } }
+
+let screenShare = { stream:null, videoEl:null, project:null, active:false, sourceId:null, statusEl:null, previewCanvasEl:null, lastResponseTextEl:null, lastResponseTimeEl:null, lastResponse:null, lastResponseAt:null };
+
+function getShareVideo(){
+  let v = document.getElementById('global-screen-video');
+  if(!v){
+    v = document.createElement('video');
+    v.id='global-screen-video'; v.autoplay=true; v.muted=true; v.playsInline=true;
+    v.style.cssText='position:fixed;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;bottom:0;left:0;';
+    document.body.appendChild(v);
+  }
+  return v;
+}
+
+function stopScreenShare(){
+  if(screenShare.stream){ screenShare.stream.getTracks().forEach(t=>t.stop()); screenShare.stream=null; }
+  if(screenShare.videoEl) screenShare.videoEl.srcObject=null;
+  screenShare.active=false; screenShare.project=null; screenShare.sourceId=null;
+}
+
+function showToast(text){
+  let t = document.getElementById('global-toast');
+  if(!t){
+    t = document.createElement('div'); t.id='global-toast';
+    t.style.cssText='position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--frame);color:var(--frame-text-0);padding:9px 16px;border-radius:7px;font-family:var(--font-display);font-size:11.5px;letter-spacing:0.04em;text-transform:uppercase;z-index:60;box-shadow:4px 4px 0px #17140f;opacity:0;transition:opacity .2s;pointer-events:none;';
+    document.body.appendChild(t);
+  }
+  t.textContent = text; t.style.opacity = '1';
+  clearTimeout(t._hideTimer); t._hideTimer = setTimeout(()=>{ t.style.opacity = '0'; }, 2200);
+}
+
+function setLastResponse(text){
+  screenShare.lastResponse = text; screenShare.lastResponseAt = Date.now();
+  if(screenShare.lastResponseTextEl) screenShare.lastResponseTextEl.textContent = text;
+  if(screenShare.lastResponseTimeEl) screenShare.lastResponseTimeEl.textContent = new Date(screenShare.lastResponseAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+}
+
+function pickSource(sources){
+  return new Promise((resolve)=>{
+    if(sources.length===1){ resolve(sources[0]); return; }
+    const grid = sources.map(s=>`<div class="source-card" data-id="${esc(s.id)}"><img src="${s.thumbnail}"/><div class="sname">${esc(s.name)}</div></div>`).join('');
+    const backdrop = elem(`<div class="modal-backdrop"><div class="modal-box" style="width:480px;">
+      <h3>Choose what to share</h3>
+      <div class="source-grid">${grid}</div>
+      <div class="modal-actions"><button class="ghost-btn" id="src-cancel">Cancel</button></div>
+    </div></div>`);
+    document.body.appendChild(backdrop);
+    backdrop.querySelectorAll('.source-card').forEach(card=>{
+      card.onclick=()=>{ const s = sources.find(x=>x.id===card.dataset.id); backdrop.remove(); resolve(s); };
+    });
+    backdrop.querySelector('#src-cancel').onclick=()=>{ backdrop.remove(); resolve(null); };
+    backdrop.addEventListener('click', e=>{ if(e.target===backdrop){ backdrop.remove(); resolve(null); } });
+  });
+}
+
+async function startElectronScreenShare(){
+  const sources = await window.electronAPI.getScreenSources();
+  if(!sources.length) throw new Error('no screens found');
+  const chosen = await pickSource(sources);
+  if(!chosen) return null;
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio:false,
+    video:{ mandatory:{ chromeMediaSource:'desktop', chromeMediaSourceId: chosen.id, maxWidth: 1920, maxHeight: 1080 } }
+  });
+  return { stream, sourceId: chosen.id };
+}
+
+async function checkScreen(p, opts){
+  opts = opts || {};
+  if(!p || !screenShare.active || screenShare.project!==p || !screenShare.videoEl || !screenShare.videoEl.videoWidth){
+    showToast('Not sharing your screen right now');
+    window.electronAPI.notify('Understand', 'Not sharing your screen right now — open Understand and click Share Screen first.');
+    return;
+  }
+  showToast(opts.question ? 'Checking screen for your question…' : 'Checking screen…');
+  if(screenShare.statusEl) screenShare.statusEl.textContent = 'Looking at your screen…';
+  if(opts.question){ p.chat.push({role:'user', text: opts.question}); persist(); }
+  try{
+    const canvas = document.createElement('canvas');
+    canvas.width = screenShare.videoEl.videoWidth; canvas.height = screenShare.videoEl.videoHeight;
+    canvas.getContext('2d').drawImage(screenShare.videoEl,0,0,canvas.width,canvas.height);
+    const dataUrl = canvas.toDataURL('image/jpeg',0.6);
+    if(screenShare.previewCanvasEl){
+      const pc = screenShare.previewCanvasEl;
+      pc.width = canvas.width; pc.height = canvas.height;
+      pc.getContext('2d').drawImage(canvas,0,0);
+      pc.style.display='block';
+    }
+    const result = await explainScreenshot(p, dataUrl, opts.question);
+    p.chat.push({role:'ai', text: result.reply});
+    p.context = result.context;
+    persist();
+    setLastResponse(result.reply);
+    showToast('Screen checked — opening a fix');
+    window.electronAPI.showPopup(result.reply);
+    const query = result.searchQuery || result.reply;
+    window.electronAPI.openExternal('https://www.google.com/search?q=' + encodeURIComponent(query));
+  }catch(e){
+    const msg = "Couldn't check the screen: " + (e.message || 'unknown error') + '.';
+    p.chat.push({role:'ai', text: msg});
+    persist(); setLastResponse(msg); showToast('Screen check failed');
+    window.electronAPI.showPopup(msg);
+  }
+  if(active()===p && (activeTab==='chat' || activeTab==='screen')) renderMain();
+  if(screenShare.active && screenShare.statusEl) screenShare.statusEl.textContent = 'Sharing.';
+}
+
+window.electronAPI.onTriggerCheck(()=>{
+  if(screenShare.active && screenShare.project) checkScreen(screenShare.project);
+  else window.electronAPI.notify('Understand', 'Not sharing your screen right now — open Understand and click Share Screen first.');
+});
+
+window.electronAPI.onTriggerCheckWithQuestion((text)=>{
+  if(screenShare.active && screenShare.project) checkScreen(screenShare.project, {question:text});
+  else window.electronAPI.notify('Understand', 'Not sharing your screen right now — open Understand and click Share Screen first.');
+});
+
+function openInstructionBox(){
+  if(!screenShare.active){
+    showToast('Start sharing your screen first');
+    window.electronAPI.notify('Understand', 'Start sharing your screen first (open Understand → Screen tab → Share Screen).');
+    return;
+  }
+  const p = screenShare.project;
+  const backdrop = elem(`<div class="modal-backdrop"><div class="modal-box">
+      <h3>What happened?</h3>
+      <div class="q">Describe what you were doing or what went wrong, and it'll look at your screen, find the problem, and open a page that solves it.</div>
+      <div class="field-wrap">
+        <textarea id="instr-answer" placeholder="Type or speak what happened…"></textarea>
+        <button type="button" class="mic-btn" id="instr-mic">Voice</button>
+      </div>
+      <div class="modal-actions">
+        <button class="ghost-btn" id="instr-cancel">Cancel</button>
+        <button class="ghost-btn primary" id="instr-submit">Check Screen</button>
+      </div>
+    </div></div>`);
+  document.body.appendChild(backdrop);
+  const answerEl = backdrop.querySelector('#instr-answer');
+  attachVoiceButton(backdrop.querySelector('#instr-mic'), answerEl, {append:true});
+  answerEl.focus();
+  function close(){ backdrop.remove(); }
+  backdrop.addEventListener('click', e=>{ if(e.target===backdrop) close(); });
+  backdrop.querySelector('#instr-cancel').onclick = close;
+  backdrop.querySelector('#instr-submit').onclick = ()=>{
+    const q = answerEl.value.trim(); close(); if(!q) return; checkScreen(p, {question:q});
+  };
+}
+
+async function explainScreenshot(p, dataUrl, question){
+  const key = getApiKey();
+  if(!key) throw new Error('no API key set');
+  const sys = question
+    ? `You are looking at a screenshot of a developer's screen because they just asked you something about it, or described a problem they're hitting. Actually examine the screenshot — don't guess. Identify the specific problem or error if there is one. Then fold anything worth remembering into the context. Return JSON only, no prose, no fences: {"reply":"<a direct, specific answer or diagnosis, grounded in what's visible on screen>","context":"<the full updated context as clear organized bullet points, merging in anything new>","searchQuery":"<a short, precise Google search query that would find the fix — e.g. the exact error text plus the relevant tool or language>"}`
+    : `You are looking at a screenshot of a developer's screen, taken while they're sharing it. If something is broken or shows an error, identify it specifically. Otherwise say in one short, plain sentence what is on screen and how it connects to the project below. Then fold anything worth remembering into the context. Return JSON only, no prose, no fences: {"reply":"<one short, plain sentence describing what is shown, or the specific problem if there is one>","context":"<the full updated context as clear organized bullet points, merging in anything new from the screenshot>","searchQuery":"<a short, precise Google search query that would find the fix if there's a problem, otherwise a short query about what's on screen>"}`;
+  const userText = buildContextPayload(p) + (question
+    ? `\n\nHere is a screenshot taken just now. The developer said: "${question}" — look at the screenshot and respond to that.`
+    : '\n\nHere is a screenshot taken just now while sharing the screen.');
+  const isQwen = /qwen/i.test(VISION_MODEL);
+  const body = {
+    model: VISION_MODEL,
+    messages:[
+      {role:'system',content:sys},
+      {role:'user',content:[ {type:'text', text:userText}, {type:'image_url', image_url:{url:dataUrl}} ]}
+    ],
+    temperature:0.4,
+    max_tokens: 1024,
+
+    response_format: { type: 'json_object' }
+  };
+
+  if(isQwen) body.reasoning_effort = 'none';
+  const res = await fetch(GROQ_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+    body: JSON.stringify(body)});
+  if(!res.ok){
+    let detail=''; try{ const errJson = await res.json(); detail = (errJson.error && errJson.error.message) || JSON.stringify(errJson).slice(0,200); }catch(e){}
+    throw new Error(`vision request failed (${res.status})${detail ? ': '+detail : ''}${/decommission|not.?found|does not exist/i.test(detail)?' — check console.groq.com/docs/models for a vision-capable model on your key, then update VISION_MODEL':''}`);
+  }
+  const data = await res.json();
+  const choice = data.choices?.[0];
+  const raw = choice?.message?.content||'';
+  if(!raw.trim()){
+    const reason = choice?.finish_reason;
+    const hint = reason==='length' ? ' — it ran out of output tokens (try increasing max_tokens in explainScreenshot)'
+      : reason ? ` (finish_reason: ${reason})`
+      : '';
+    throw new Error(`the model returned an empty response${hint} — if this keeps happening, check console.groq.com/docs/models for a vision-capable model your key actually has access to`);
+  }
+  const parsed = parseJsonLoose(raw);
+  if(parsed.reply && parsed.context) return parsed;
+  throw new Error('response was missing expected fields');
+}
+
+function panelScreen(p){
+  const w = elem(`<div class="panel"><div class="panel-head"><h3>Screen</h3></div>
+    <p class="subtext">Share your screen, then check it with the button, or with <b>Shift+Enter</b> from ANY app on your computer, or <b>${navigator.platform.includes('Mac')?'Cmd':'Ctrl'}+Shift+Enter</b> to describe what happened first. It'll add what it sees to chat and context, pop up the answer on top of your screen, then open a page with the fix.</p>
+    <canvas id="screen-preview-canvas" class="screen-preview-canvas"></canvas>
+    <div class="micro-copy" id="screen-status">Not sharing.</div>
+    <div class="actions" style="position:static;margin-top:14px;">
+      <button class="ghost-btn primary" id="screen-start">Share Screen</button>
+      <button class="ghost-btn" id="screen-check" disabled>Check Now</button>
+      <button class="ghost-btn danger" id="screen-stop" style="display:none;">Stop Sharing</button>
+    </div>
+    <div class="last-response">
+      <div class="last-response-label">Last response</div>
+      <div class="last-response-text" id="last-response-text">${screenShare.lastResponse ? esc(screenShare.lastResponse) : 'Nothing checked yet.'}</div>
+      <div class="last-response-time" id="last-response-time">${screenShare.lastResponseAt ? new Date(screenShare.lastResponseAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) : ''}</div>
+    </div>
+    <form id="screen-ask-form">
+      <input id="screen-ask-input" placeholder="Ask about your screen…" autocomplete="off" />
+      <button type="button" class="mic-btn" id="screen-ask-mic">Voice</button>
+      <button type="submit">Ask</button>
+    </form>
+    </div>`);
+  const statusEl = w.querySelector('#screen-status');
+  const startBtn = w.querySelector('#screen-start');
+  const stopBtn = w.querySelector('#screen-stop');
+  const checkBtn = w.querySelector('#screen-check');
+  const previewCanvas = w.querySelector('#screen-preview-canvas');
+  const lastRespTextEl = w.querySelector('#last-response-text');
+  const lastRespTimeEl = w.querySelector('#last-response-time');
+  const askForm = w.querySelector('#screen-ask-form');
+  const askInput = w.querySelector('#screen-ask-input');
+  attachVoiceButton(w.querySelector('#screen-ask-mic'), askInput, {append:true});
+  function uiIdle(){ startBtn.disabled=false; startBtn.style.display='inline-block'; stopBtn.style.display='none'; checkBtn.disabled=true; statusEl.textContent='Not sharing.'; }
+  function uiSharingThisProject(){ startBtn.style.display='none'; stopBtn.style.display='inline-block'; checkBtn.disabled=false; statusEl.textContent='Sharing. Shift+Enter works from any app now.'; }
+  function uiSharingElsewhere(){ startBtn.disabled=true; startBtn.style.display='inline-block'; stopBtn.style.display='inline-block'; checkBtn.disabled=true; statusEl.textContent = `Sharing screen for "${screenShare.project.name}" in the background. Stop it before sharing for this project.`; }
+  screenShare.statusEl = statusEl; screenShare.previewCanvasEl = previewCanvas;
+  screenShare.lastResponseTextEl = lastRespTextEl; screenShare.lastResponseTimeEl = lastRespTimeEl;
+  if(screenShare.active && screenShare.project===p){ uiSharingThisProject(); }
+  else if(screenShare.active){ uiSharingElsewhere(); }
+  else{ uiIdle(); }
+  startBtn.onclick = async ()=>{
+    if(screenShare.active) return;
+    statusEl.textContent = 'Starting…';
+    try{
+      const picked = await startElectronScreenShare();
+      if(!picked) { statusEl.textContent = 'Not sharing.'; return; }
+      const videoEl = getShareVideo();
+      videoEl.srcObject = picked.stream;
+
+      await Promise.race([
+        new Promise(resolve=>{
+          if(videoEl.readyState>=2 && videoEl.videoWidth>0) resolve();
+          else videoEl.onloadeddata = ()=>resolve();
+        }),
+        new Promise((_,reject)=>setTimeout(()=>reject(new Error('timed out waiting for the first frame')),6000))
+      ]);
+      screenShare.stream = picked.stream; screenShare.videoEl = videoEl; screenShare.project = p;
+      screenShare.active = true; screenShare.sourceId = picked.sourceId;
+      uiSharingThisProject();
+      picked.stream.getVideoTracks()[0].addEventListener('ended', ()=>{ stopScreenShare(); uiIdle(); });
+      window.electronAPI.notify('Understand', 'Screen sharing started. Press Shift+Enter anytime, from any app, to check it.');
+    }catch(err){
+      statusEl.textContent = 'Screen access was blocked or unavailable: ' + (err.message||err);
+      if(screenShare.stream){ screenShare.stream.getTracks().forEach(t=>t.stop()); screenShare.stream=null; }
+    }
+  };
+  checkBtn.onclick = ()=>{ checkScreen(p); };
+  stopBtn.onclick = ()=>{ stopScreenShare(); uiIdle(); };
+  askForm.addEventListener('submit', e=>{ e.preventDefault(); const q = askInput.value.trim(); if(!q) return; askInput.value=''; checkScreen(p, {question:q}); });
+  return w;
+}
+
+function buildContextPayload(p){
+  const sessionLines = p.sessions.slice(-8).map(s=>{
+    const d = new Date(s.start);
+    const dateStr = d.toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
+    const startStr = d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    const endStr = new Date(s.end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    return `- ${dateStr}, ${startStr}–${endStr} (${fmt(s.ms)}): ${s.summary || s.note || '(no summary)'}`;
+  }).join('\n') || '(no sessions logged yet)';
+  const recentChat = p.chat.slice(-10).map(m=>`${m.role==='user'?'User':'AI'}: ${m.text}`).join('\n') || '(no chat yet)';
+  const linkLines = p.links.map(l=>`- ${l.label||l.url}: ${l.url}`).join('\n') || '(none)';
+  return `PROJECT: ${p.name}\nTOTAL TIME LOGGED: ${fmt(totalMs(p))}\n\nCURRENT CONTEXT:\n${p.context || '(empty)'}\n\nPAST SESSIONS (most recent last, with exact times):\n${sessionLines}\n\nLINKS:\n${linkLines}\n\nRECENT CHAT:\n${recentChat}`;
+}
+
+async function openSessionModal(p, session){
+  const backdrop = elem(`<div class="modal-backdrop"><div class="modal-box">
+      <h3>Session Logged — ${fmt(session.ms)}</h3>
+      <div class="q" id="session-q">Thinking of a question…</div>
+      <div class="field-wrap">
+        <textarea id="session-answer" placeholder="Type or speak your answer…"></textarea>
+        <button type="button" class="mic-btn" id="session-mic">Voice</button>
+      </div>
+      <div class="modal-actions">
+        <button class="ghost-btn" id="session-skip">Skip</button>
+        <button class="ghost-btn primary" id="session-save">Save Note</button>
+      </div>
+    </div></div>`);
+  document.body.appendChild(backdrop);
+  const qEl = backdrop.querySelector('#session-q');
+  const answerEl = backdrop.querySelector('#session-answer');
+  attachVoiceButton(backdrop.querySelector('#session-mic'), answerEl, {append:true});
+  const question = await generateSessionQuestion(p, session);
+  qEl.textContent = question;
+  function close(){ backdrop.remove(); }
+  backdrop.querySelector('#session-skip').onclick = ()=>{ close(); };
+  backdrop.querySelector('#session-save').onclick = async ()=>{
+    const answer = answerEl.value.trim();
+    if(!answer){ close(); return; }
+    const saveBtn = backdrop.querySelector('#session-save');
+    saveBtn.textContent = 'Saving…'; saveBtn.disabled = true;
+    session.note = answer;
+    p.chat.push({role:'ai',text:question});
+    p.chat.push({role:'user',text:answer});
+    const [summary, result] = await Promise.all([ summarizeSession(p, session, question, answer), askAI(p, `(Answering session question: "${question}")\n${answer}`) ]);
+    session.summary = summary; p.context = result.context;
+    persist(); close();
+    if(active()===p) renderMain();
+  };
+}
+
+async function generateSessionQuestion(p, session){
+  try{
+    const key = getApiKey(); if(!key) throw new Error('no api key set');
+    const sys = `You are a sharp, attentive project assistant sitting down with a developer right after a work session. You have the full project context below — use it. Ask ONE specific, in-depth question about this session that shows you actually followed what's going on: reference a decision, a blocker, or a next step implied by the context or recent chat, rather than a generic "what did you work on". Return JSON only, no prose, no fences: {"question":"<one specific, thoughtful question, one sentence>"}`;
+    const res = await fetch(GROQ_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+      body: JSON.stringify({model:GROQ_MODEL,messages:[{role:'system',content:sys},{role:'user',content:`${buildContextPayload(p)}\n\nA WORK SESSION JUST ENDED. It started ${new Date(session.start).toLocaleString()} and lasted ${fmt(session.ms)}.`}],temperature:0.7})});
+    if(!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    const parsed = parseJsonLoose(data.choices?.[0]?.message?.content||'');
+    if(parsed.question) return parsed.question;
+    throw new Error('bad shape');
+  }catch(err){ return 'What did you actually get done this session?'; }
+}
+
+async function summarizeSession(p, session, question, answer){
+  try{
+    const key = getApiKey(); if(!key) throw new Error('no api key set');
+    const sys = `You write short, plain-spoken work-log summaries for a developer's session history. Given the project context, the question asked after a session, and the developer's own answer, write a natural 1-3 sentence summary of what happened in that session — write it like a person jotting a note, not like an AI assistant, no bullet points, no "In this session...", no filler. Return JSON only, no prose, no fences: {"summary":"<1-3 plain sentences>"}`;
+    const res = await fetch(GROQ_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+      body: JSON.stringify({model:GROQ_MODEL,messages:[{role:'system',content:sys},{role:'user',content:`${buildContextPayload(p)}\n\nQUESTION ASKED AFTER THIS SESSION: ${question}\nDEVELOPER'S ANSWER: ${answer}`}],temperature:0.5})});
+    if(!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    const parsed = parseJsonLoose(data.choices?.[0]?.message?.content||'');
+    if(parsed.summary) return parsed.summary;
+    throw new Error('bad shape');
+  }catch(err){ return answer; }
+}
+
+function formatBullets(text){
+  return esc(text).split('\n').map(line=>{
+    const m = line.match(/^(\s*)-\s+(.*)$/);
+    if(m) return `${m[1]}<span class="bullet-ico">◆</span>${m[2]}`;
+    return line;
+  }).join('<br/>');
+}
+
+function panelContext(p){
+  const w=elem(`<div class="panel"><div class="panel-head"><h3>Context</h3></div>
+    <div class="field-wrap">
+      <textarea id="context-text" placeholder="What is this project about?">${esc(p.context)}</textarea>
+      <button type="button" class="mic-btn" id="ctx-mic">Voice</button>
+    </div>
+    <div class="actions"><button class="ghost-btn" id="ctx-clear">Clear</button><button class="ghost-btn primary" id="ctx-save">Save</button></div>
+    <div class="micro-copy" id="ctx-autosave">Press <kbd>Ctrl</kbd>+<kbd>S</kbd> to save now</div></div>`);
+  const menu = makeDotMenu([{ label:'Clear context', danger:true, onClick:()=>{ if(confirm('Clear all context for this project?')){ p.context=''; persist(); renderMain(); } } }]);
+  w.querySelector('.panel-head').appendChild(menu);
+  const textarea = w.querySelector('#context-text');
+  const micro = w.querySelector('#ctx-autosave');
+  attachVoiceButton(w.querySelector('#ctx-mic'), textarea, {append:true});
+  function doSave(){ p.context=textarea.value; persist(); micro.textContent = 'Saved at ' + new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}); }
+  w.querySelector('#ctx-save').onclick=doSave;
+  w.querySelector('#ctx-clear').onclick=()=>{ if(confirm('Clear all context for this project?')){ p.context=''; persist(); renderMain(); } };
+  textarea.addEventListener('keydown', e=>{ if((e.ctrlKey||e.metaKey) && e.key==='s'){ e.preventDefault(); doSave(); } });
+  return w;
+}
+
+function panelChat(p){
+  const w=elem(`<div class="panel"><div class="panel-head"><h3>AI Chat</h3><div class="panel-head-actions"><button class="ghost-btn" id="chat-clear-btn">Clear</button></div></div><p class="subtext">Chat here — the AI folds what you say into the context automatically. It'll also ask you a question at the end of each work session.</p>
+    <div id="chat-log"></div>
+    <form id="chat-form"><input id="chat-input" placeholder="What are we working on right now?" autocomplete="off" /><button type="button" class="mic-btn" id="chat-mic">Voice</button><button type="submit">Send</button></form></div>`);
+  w.querySelector('#chat-clear-btn').onclick=()=>{ if(confirm('Clear this project\'s chat history?')){ p.chat=[]; persist(); renderMain(); } };
+  const menu = makeDotMenu([{ label:'Clear chat', danger:true, onClick:()=>{ if(confirm('Clear this project\'s chat history?')){ p.chat=[]; persist(); renderMain(); } } }]);
+  w.querySelector('.panel-head-actions').appendChild(menu);
+  const log=w.querySelector('#chat-log');
+  const input=w.querySelector('#chat-input');
+  attachVoiceButton(w.querySelector('#chat-mic'), input, {append:true});
+  function paint(){
+    log.innerHTML='';
+    if(!p.chat.length) log.appendChild(elem(`<div class="empty">Your workspace scratchpad is currently empty. Start typing above to build your context.</div>`));
+    p.chat.forEach(m=>{
+      const row = elem(`<div class="msg-row ${m.role==='user'?'user':''}"></div>`);
+      const bubble = elem(m.role==='user' ? `<div class="msg user">${esc(m.text)}</div>` : `<div class="msg ai ${m.thinking?'thinking':''}">${m.thinking?esc(m.text):formatBullets(m.text)}</div>`);
+      row.appendChild(bubble);
+      if(!m.thinking){
+        const menu = makeDotMenu([{ label:'Delete message', danger:true, onClick:()=>{ const idx=p.chat.indexOf(m); if(idx>-1){ p.chat.splice(idx,1); persist(); paint(); } } }]);
+        row.appendChild(menu);
+      }
+      log.appendChild(row);
+    });
+    log.scrollTop=log.scrollHeight;
+  }
+  paint();
+  w.querySelector('#chat-form').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const text=input.value.trim(); if(!text) return;
+    input.value=''; p.chat.push({role:'user',text}); persist(); paint();
+    const thinking={role:'ai',text:'…',thinking:true}; p.chat.push(thinking); paint();
+    const result=await askAI(p,text);
+    const idx=p.chat.indexOf(thinking);
+    p.chat[idx]={role:'ai',text:result.reply}; p.context=result.context;
+    persist(); paint();
+  });
+  return w;
+}
+
+async function askAI(p, msg){
+  try{
+    const key = getApiKey(); if(!key) throw new Error('no api key set');
+    const sys=`You are the dedicated assistant for a developer's project log. You're given the full picture below — context, past sessions with times, links, and recent chat. Use it: connect the new message to what's already there instead of just tacking it on. Return JSON only, no prose, no fences: {"reply":"<a short, specific reply that shows you understood the context, not a generic acknowledgement>","context":"<the full updated context as clear, organized bullet points, merging in the new message where it belongs>"}`;
+    const res=await fetch(GROQ_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+      body:JSON.stringify({model:GROQ_MODEL,messages:[{role:'system',content:sys},{role:'user',content:`${buildContextPayload(p)}\n\nNEW MESSAGE FROM USER:\n${msg}`}],temperature:0.4})});
+    if(!res.ok) throw new Error(res.status);
+    const data=await res.json();
+    const parsed=parseJsonLoose(data.choices?.[0]?.message?.content||'');
+    if(parsed.reply&&parsed.context) return parsed;
+    throw new Error('bad shape');
+  }catch(err){
+    const bullet='- '+(msg.length>140?msg.slice(0,140)+'…':msg);
+    const note = getApiKey() ? '' : ' (no API key set)';
+    return { reply:'added that to context'+note, context:(p.context?p.context+'\n':'')+bullet };
+  }
+}
+
+function panelLinks(p){
+  const w=elem(`<div class="panel"><div class="panel-head"><h3>Links</h3></div>
+    <form id="link-form"><input class="url" id="link-url" placeholder="https://…" /><input class="label" id="link-label" placeholder="label" /><button type="submit">Add</button></form>
+    <div id="link-list"></div></div>`);
+  const list=w.querySelector('#link-list');
+  function paint(){
+    list.innerHTML='';
+    if(!p.links.length) list.appendChild(elem(`<div class="empty">none yet</div>`));
+    p.links.forEach((l,i)=>{
+      const row=elem(`<div class="link-row"><div class="grow"><div class="llabel">${esc(l.label||l.url)}</div><div class="lurl">${esc(l.url)}</div></div><a href="#" class="open-link">open</a></div>`);
+      row.querySelector('.open-link').onclick=(e)=>{ e.preventDefault(); window.electronAPI.openExternal(l.url); };
+      const menu = makeDotMenu([{ label:'Delete link', danger:true, onClick:()=>{ const idx=p.links.indexOf(l); if(idx>-1){ p.links.splice(idx,1); persist(); paint(); } } }]);
+      row.appendChild(menu);
+      list.appendChild(row);
+    });
+  }
+  paint();
+  w.querySelector('#link-form').addEventListener('submit',e=>{
+    e.preventDefault();
+    let url=w.querySelector('#link-url').value.trim(); const label=w.querySelector('#link-label').value.trim();
+    if(!url) return; if(!/^https?:\/\//i.test(url)) url='https://'+url;
+    p.links.push({url,label}); persist();
+    w.querySelector('#link-url').value=''; w.querySelector('#link-label').value=''; paint();
+  });
+  return w;
+}
+
+function panelSessions(p){
+  const w=elem(`<div class="panel"><div class="panel-head"><h3>Sessions</h3></div><p class="subtext">Every session, with exact times and a plain summary of what got done.</p><div id="sess-list"></div></div>`);
+  const list=w.querySelector('#sess-list');
+  const all=[...p.sessions].reverse();
+  if(p.runningSince) list.appendChild(elem(`<div class="sess-row"><div class="sess-body"><div class="sess-top"><span>Running…</span><span>${fmt(Date.now()-p.runningSince)}</span></div></div></div>`));
+  if(!all.length&&!p.runningSince) list.appendChild(elem(`<div class="empty">none yet</div>`));
+  all.forEach(s=>{
+    const d=new Date(s.start);
+    const dateStr=d.toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
+    const startStr=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    const endStr=new Date(s.end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    const row=elem(`<div class="sess-row"><div class="sess-body"><div class="sess-top"><span>${dateStr}, ${startStr}–${endStr}</span><span>${fmt(s.ms)}</span></div></div></div>`);
+    const text = s.summary || s.note;
+    if(text) row.querySelector('.sess-body').appendChild(elem(`<div class="sess-note">${formatBullets(text)}</div>`));
+    const menu = makeDotMenu([{ label:'Delete session', danger:true, onClick:()=>{ const idx=p.sessions.indexOf(s); if(idx>-1){ p.sessions.splice(idx,1); persist(); renderMain(); renderSidebar(); } } }]);
+    row.appendChild(menu);
+    list.appendChild(row);
+  });
+  return w;
+}
+
+function openSettingsModal(){
+  const backdrop = elem(`<div class="modal-backdrop"><div class="modal-box" id="settings-modal">
+      <h3>Settings</h3>
+      <div class="set-title">Shortcuts</div>
+      <div class="set-hint">Shift+Enter: check screen now, from any app.<br/>${navigator.platform.includes('Mac')?'Cmd':'Ctrl'}+Shift+Enter: ask "what happened?" first, from any app.<br/>Understand keeps running in the background (see the tray icon) so these always work.</div>
+      <div class="danger-zone">
+        <div class="set-title">Danger Zone</div>
+        <button class="ghost-btn danger" id="set-clear-all" type="button">Delete All Projects</button>
+        <div class="set-hint">Permanently removes every project, its context, chat, links and sessions.</div>
+      </div>
+      <div class="modal-actions"><button class="ghost-btn primary" id="set-close" type="button">Close</button></div>
+    </div></div>`);
+  document.body.appendChild(backdrop);
+  function close(){ backdrop.remove(); }
+  backdrop.addEventListener('click', e=>{ if(e.target===backdrop) close(); });
+  backdrop.querySelector('#set-close').onclick = close;
+  backdrop.querySelector('#set-clear-all').onclick = ()=>{
+    if(confirm('Delete ALL projects? This cannot be undone.')){ projects = []; activeId = null; storageSet('dt_active', null); persist(); renderAll(); close(); }
+  };
+}
+document.getElementById('settings-btn').onclick = openSettingsModal;
+document.getElementById('new-project-btn').onclick=submitNew;
+document.getElementById('new-project-input').addEventListener('keydown',e=>{ if(e.key==='Enter') submitNew(); });
+function submitNew(){ const i=document.getElementById('new-project-input'); const n=i.value.trim(); if(!n) return; i.value=''; newProject(n); }
+
+function elem(html){ const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstElementChild; }
+function esc(s){ return (s||'').toString().replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function parseJsonLoose(raw){
+  let cleaned = (raw||'').trim();
+  cleaned = cleaned.replace(/<think>[\s\S]*?<\/think>/gi, '');
+  if(/<think>/i.test(cleaned) && !/<\/think>/i.test(cleaned)){ cleaned = cleaned.replace(/<think>[\s\S]*$/i, ''); }
+  cleaned = cleaned.replace(/^```json/i,'').replace(/^```/,'').replace(/```$/,'').trim();
+  try{ return JSON.parse(cleaned); }catch(e){ }
+  const start = cleaned.indexOf('{'); const end = cleaned.lastIndexOf('}');
+  if(start!==-1 && end>start){ try{ return JSON.parse(cleaned.slice(start, end+1)); }catch(e){ } }
+  const snippet = cleaned.slice(0,140).replace(/\s+/g,' ');
+  throw new Error('unexpected response format' + (snippet ? ` ("${snippet}${cleaned.length>140?'…':''}")` : ' (empty response)'));
+}
+
+function renderAll(){ renderSidebar(); renderMain(); }
+if(!activeId && projects.length) activeId=projects[0].id;
+renderAll();
+setInterval(()=>{ if(active()?.runningSince) renderSidebar(); },1000);
+window.addEventListener('beforeunload',()=>persist());
+</script>
+</body>
+</html>
