@@ -21,34 +21,23 @@ function createMainWindow() {
       nodeIntegration: false,
       // needed so getUserMedia({video:{mandatory:{chromeMediaSource:'desktop', ...}}}) works
       sandbox: false,
-      // the window stays alive but hidden in the background (tray-only) so the global
-      // shortcut keeps working — without this, Chromium throttles timers/rendering on
-      // hidden windows and screen captures can silently stop updating
       backgroundThrottling: false
     }
   });
 
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
 
-  // Grant desktop capture requests silently — the renderer already asks the
-  // user via our own picker UI, so this just lets Chromium's internal check pass.
   mainWindow.webContents.session.setDisplayMediaRequestHandler((request, callback) => {
     desktopCapturer.getSources({ types: ['screen'] }).then((sources) => {
       callback({ video: sources[0], audio: 'loopback' });
     });
   }, { useSystemPicker: false });
 
-  // The renderer calls getUserMedia with a chromeMediaSourceId directly (not
-  // getDisplayMedia), which still needs the 'media' permission granted or Chromium
-  // silently blocks it — this is very likely why sharing looked like it "started"
-  // but nothing actually came through.
   mainWindow.webContents.session.setPermissionRequestHandler((webContents, permission, callback) => {
     callback(permission === 'media');
   });
 
-  // Don't actually quit when the window is closed — keep running so the
-  // global Shift+Enter shortcut keeps working from any app. Quit via the
-  // tray menu or Cmd/Ctrl+Q instead.
+
   mainWindow.on('close', (e) => {
     if (!isQuitting) {
       e.preventDefault();
@@ -58,7 +47,7 @@ function createMainWindow() {
 }
 
 function createTray() {
-  // 16x16 transparent-ish dot icon built inline so we don't need an asset file.
+
   const icon = nativeImage.createFromDataURL(
     'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAiUlEQVR4Ae3XsQmAMBCF4WdhYWFhYWFhYSGCq7iCK7iAM1jZuoAgKFhY2AoKgpX' +
     '4hxAIB0kO7uD/4CDcJblcAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4CkyIB/2fD3IaAAAAAElFTkSuQmCC'
@@ -75,7 +64,7 @@ function createTray() {
   tray.on('click', () => { mainWindow.show(); mainWindow.focus(); });
 }
 
-/* ---------- Global shortcuts, usable from any application ---------- */
+
 function triggerCheck() {
   notify('Understand', 'Checking your screen…');
   if (mainWindow) mainWindow.webContents.send('trigger-check');
@@ -84,9 +73,7 @@ function triggerInstruction() {
   showInstructionWindow();
 }
 
-/* Small always-on-top prompt that floats over whatever app is focused (e.g. Chrome) —
-   it does NOT show or focus the main window, so the app you were looking at stays visible
-   and focused underneath it. Enter submits and triggers the screen check; Esc cancels. */
+
 function showInstructionWindow() {
   if (instructionWindow && !instructionWindow.isDestroyed()) {
     instructionWindow.webContents.send('reset-instruction');
@@ -135,7 +122,7 @@ function notify(title, body) {
   }
 }
 
-/* ---------- Response popup: small always-on-top window that appears in front ---------- */
+
 function showResponsePopup(text) {
   if (popupWindow && !popupWindow.isDestroyed()) {
     popupWindow.webContents.send('popup-text', text);
@@ -172,7 +159,7 @@ function positionPopup(win) {
   win.setPosition(display.workArea.x + width - bounds.width - 20, display.workArea.y + 20);
 }
 
-/* ---------- IPC ---------- */
+
 ipcMain.handle('get-screen-sources', async () => {
   const sources = await desktopCapturer.getSources({ types: ['screen', 'window'], thumbnailSize: { width: 200, height: 120 } });
   return sources.map(s => ({ id: s.id, name: s.name, thumbnail: s.thumbnail.toDataURL() }));
